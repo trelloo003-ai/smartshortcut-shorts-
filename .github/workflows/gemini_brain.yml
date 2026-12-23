@@ -1,0 +1,36 @@
+name: Gemini AI Brain
+
+on:
+  issue_comment:
+    types: [created]
+  issues:
+    types: [opened]
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+jobs:
+  gemini-assistant:
+    if: |
+      contains(github.event.comment.body, '@gemini-cli') ||
+      contains(github.event.issue.body, '@gemini-cli')
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Run Gemini CLI
+        uses: google-github-actions/run-gemini-cli@main
+        with:
+          gemini_api_key: ${{ secrets.GEMINI_API_KEY }}
+          prompt: |
+            You are the maintainer of this YouTube Shorts automation repo.
+            Read the user request below, inspect the files, make the required code fixes directly in the repo, and explain what you changed concisely.
+
+            Request:
+            ${{ github.event.comment.body || github.event.issue.body }}
